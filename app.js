@@ -1,4 +1,4 @@
-const SERVER_URL = "https://checkmate-arena-ujg9.onrender.com";
+const SERVER_URL = "https://checkmate-arena-1-4hkc.onrender.com";
 const $ = id => document.getElementById(id);
 const abilities = [
  {id:"fusion",name:"FUSION CORE",rarity:"LEGENDARY",color:"#d9ff42",icon:"⟁",desc:"선택한 아군 기물 둘을 합체해 강력한 융합 기물로 바꾸는 능력. 대전에서 1회 사용.",effect:"FUSION"},
