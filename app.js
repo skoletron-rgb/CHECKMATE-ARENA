@@ -9,7 +9,11 @@ function status(t){$("lobbyStatus").textContent=t}
 function connect(){
  if(socket?.connected)return Promise.resolve(true);
  if(typeof io==="undefined"){status("온라인 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.");return Promise.resolve(false)}
- socket=io(SERVER_URL,{transports:["websocket","polling"]});
+ socket = io(SERVER_URL, {
+  transports: ["polling", "websocket"],
+  reconnection: true,
+  timeout: 20000
+});
  return new Promise(resolve=>{
   let settled=false;const done=v=>{if(!settled){settled=true;clearTimeout(timer);resolve(v)}};
   const timer=setTimeout(()=>{status("서버 연결 실패. 서버 배포 주소를 확인하세요.");done(false)},6000);
