@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CHECKMATE ARENA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">♜</span><span>CHECKMATE<span class="accent"> ARENA</span></span></div>
+    <div class="top-right"><div class="online-pill"><i></i><span id="connectionLabel">OFFLINE MODE</span></div><div class="coins">◈ <b id="coinCount">300</b></div></div>
+  </header>
+  <aside class="sidebar">
+    <button class="nav active" data-page="lobby"><span>⌂</span>LOBBY</button>
+    <button class="nav" data-page="rooms"><span>⚔</span>ROOMS</button>
+    <button class="nav" data-page="shop"><span>✦</span>ABILITY SHOP</button>
+    <button class="nav" data-page="inventory"><span>▣</span>INVENTORY</button>
+    <button class="nav" data-page="skins"><span>◉</span>AURA SKINS</button>
+    <button class="nav" data-page="music"><span>♫</span>MUSIC</button>
+    <div class="sidebar-bottom"><div class="profile-mini"><div class="avatar">♞</div><div><b>ARENA PLAYER</b><small>ROOKIE · LV. 1</small></div></div><small class="save-state" id="saveState">AUTO-SAVE READY</small></div>
+  </aside>
+  <main class="main">
+    <section class="page active" id="page-lobby">
+      <div class="hero">
+        <div class="hero-copy"><div class="eyebrow">YOUR NEXT MOVE CHANGES EVERYTHING</div><h1>RULE THE<br><span>64 SQUARES.</span></h1><p>뽑은 능력, 장착한 오라, 선택한 비트. 네 방식으로 체크메이트를 만들어.</p><div class="hero-actions"><button class="primary" data-goto="rooms">PLAY ONLINE <b>↗</b></button><button class="secondary" data-goto="shop">GET ABILITIES ✦</button></div></div>
+        <div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-piece">♞</div><div class="hero-label">AWAKEN<br><b>YOUR PIECE</b></div><div class="hero-tag">SEASON 01 / THE AWAKENING</div></div>
+      </div>
+      <div class="section-heading"><div><span class="eyebrow">YOUR COLLECTION</span><h2>ARENA STATUS</h2></div><span class="autosave">● AUTO-SAVED LOCALLY</span></div>
+      <div class="stat-grid"><div class="stat-card"><small>COINS</small><strong id="statCoins">300</strong><span>◈ Spend on ability & skin pulls</span></div><div class="stat-card"><small>ABILITIES OWNED</small><strong id="statAbilities">0</strong><span>✦ Collect different playstyles</span></div><div class="stat-card"><small>AURAS OWNED</small><strong id="statSkins">1</strong><span>◉ Make every move look legendary</span></div><div class="stat-card"><small>WINS</small><strong id="statWins">0</strong><span>♛ Build your reputation</span></div></div>
+      <div class="section-heading"><div><span class="eyebrow">FEATURED</span><h2>WHAT'S NEW</h2></div></div>
+      <div class="feature-grid"><article class="feature-card fusion"><div class="feature-icon">⟁</div><span class="tag">RARE ABILITY</span><h3>FUSION CORE</h3><p>합체 능력으로 기물의 힘을 한 몸에 모아라.</p><button data-goto="shop">DISCOVER ↗</button></article><article class="feature-card aura"><div class="feature-icon">✧</div><span class="tag">COSMETIC</span><h3>VOID AURA</h3><p>움직일 때마다 보드에 남는 강렬한 잔상.</p><button data-goto="skins">VIEW AURAS ↗</button></article><article class="feature-card cutscene"><div class="feature-icon">▶</div><span class="tag">FINISHER</span><h3>CHECKMATE CINEMA</h3><p>승부가 끝나는 순간, 전용 컷씬이 시작된다.</p><button data-goto="rooms">ENTER ARENA ↗</button></article></div>
+    </section>
+    <section class="page" id="page-rooms">
+      <div class="page-title"><span class="eyebrow">ONLINE MATCHMAKING</span><h1>ROOMS<span class="accent"> / ARENA</span></h1><p>친구와 방 코드를 공유해서 대전해. 흰색이 먼저, 검은색이 두 번째.</p></div>
+      <div class="room-layout"><div class="panel room-panel"><div class="panel-title"><h2>CREATE A MATCH</h2><span class="tag green">LIVE ROOMS</span></div><p>새 방을 만들고 코드를 친구에게 보내.</p><button class="primary full" id="createRoom">CREATE ROOM <span>＋</span></button><div class="divider-label"><span>OR JOIN A FRIEND</span></div><label class="field-label" for="roomCode">ROOM CODE</label><input id="roomCode" maxlength="8" placeholder="EX. A1B2C3" autocomplete="off"><button class="secondary full" id="joinRoom">JOIN ROOM ↗</button><div id="roomMessage" class="message">서버에 연결되면 온라인 방을 만들 수 있어.</div></div>
+      <div class="panel match-panel"><div class="panel-title"><h2>YOUR MATCH</h2><span id="matchStatus" class="tag">NOT IN ROOM</span></div><div class="match-board"><div class="match-piece white">♔</div><div class="versus">VS</div><div class="match-piece black">♚</div></div><div class="room-code-box"><small>ROOM CODE</small><strong id="currentRoom">------</strong><button id="copyRoom" class="icon-button" title="Copy room code">▢</button></div><div class="player-list" id="playerList"><div class="player-slot"><span class="player-dot white-dot"></span>Waiting for White player...</div><div class="player-slot"><span class="player-dot black-dot"></span>Waiting for Black player...</div></div><button id="startMatch" class="primary full" disabled>START MATCH</button></div></div>
+      <div class="panel board-panel" id="boardPanel"><div class="panel-title"><div><span class="eyebrow">LIVE MATCH</span><h2 id="turnLabel">WAITING FOR MATCH</h2></div><button class="secondary" id="leaveRoom">LEAVE ROOM</button></div><div class="game-layout"><div id="chessBoard" class="chess-board" aria-label="Chess board"></div><div class="game-side"><div class="ability-equipped"><small>EQUIPPED ABILITY</small><strong id="equippedAbility">No ability equipped</strong><p id="equippedDesc">Pick an ability in your inventory.</p><button class="secondary full" id="useAbility" disabled>USE ABILITY</button></div><div class="move-log"><small>MOVE LOG</small><div id="moveLog">Waiting for first move...</div></div></div></div></div>
+    </section>
+    <section class="page" id="page-shop">
+      <div class="page-title"><span class="eyebrow">ROLL THE DICE</span><h1>ABILITY<span class="accent"> SHOP</span></h1><p>능력은 뽑기로 획득해. 각 능력은 서로 다른 전술을 제공해.</p></div>
+      <div class="shop-banner"><div><span class="tag">WELCOME BONUS</span><h2>YOUR FIRST 300 COINS</h2><p>처음 시작할 때 300 코인을 받았어. 신중하게 뽑거나 운에 맡겨 봐.</p></div><div class="banner-coin">◈<b>300</b></div></div>
+      <div class="gacha-grid"><div class="panel gacha-panel"><div class="gacha-symbol">✦</div><span class="tag purple">ABILITY GACHA</span><h2>AWAKENING DRAW</h2><p>랜덤 능력 1개 획득. 중복이면 코인 일부 환급.</p><div class="rarity-row"><span>COMMON <b>55%</b></span><span>RARE <b>28%</b></span><span>EPIC <b>13%</b></span><span>LEGENDARY <b>4%</b></span></div><button id="drawAbility" class="primary full">DRAW ABILITY · 100 ◈</button></div><div class="panel gacha-panel skin-gacha"><div class="gacha-symbol">◉</div><span class="tag cyan">AURA GACHA</span><h2>BEYOND THE BOARD</h2><p>기물 주변에 빛, 불꽃, 균열, 잔상 오라를 추가해.</p><div class="rarity-row"><span>COMMON <b>50%</b></span><span>RARE <b>30%</b></span><span>EPIC <b>15%</b></span><span>MYTHIC <b>5%</b></span></div><button id="drawSkin" class="secondary full">DRAW AURA · 80 ◈</button></div></div>
+      <div class="section-heading"><div><span class="eyebrow">POSSIBLE DROPS</span><h2>ABILITY INDEX</h2></div></div><div class="collection-grid" id="abilityIndex"></div>
+    </section>
+    <section class="page" id="page-inventory">
+      <div class="page-title"><span class="eyebrow">YOUR COLLECTION</span><h1>INVEN<span class="accent">TORY</span></h1><p>획득한 능력을 장착하고 대전에 사용할 능력을 선택해.</p></div>
+      <div class="inventory-tabs"><button class="tab active" data-invtab="abilities">ABILITIES</button><button class="tab" data-invtab="skins">AURAS</button></div><div class="collection-grid" id="inventoryGrid"></div>
+    </section>
+    <section class="page" id="page-skins">
+      <div class="page-title"><span class="eyebrow">STYLE YOUR CHECKMATE</span><h1>AURA<span class="accent"> SKINS</span></h1><p>오라는 외형 효과야. 장착한 오라는 기물 주위에서 빛나.</p></div>
+      <div class="aura-showcase"><div id="showcasePiece" class="showcase-piece aura-default">♞</div><div><span class="tag cyan">EQUIPPED AURA</span><h2 id="equippedSkinName">EMBER</h2><p id="equippedSkinDesc">Warm sparks follow your piece.</p><button data-goto="shop" class="primary">ROLL FOR MORE ◈</button></div></div><div class="collection-grid" id="skinGrid"></div>
+    </section>
+    <section class="page" id="page-music">
+      <div class="page-title"><span class="eyebrow">SET THE TEMPO</span><h1>MUSIC<span class="accent"> ROOM</span></h1><p>로비 분위기에 맞는 오리지널 비트를 선택해. 외부 상업 음악은 포함하지 않았어.</p></div>
+      <div class="music-feature"><div class="vinyl" id="vinyl">♫</div><div class="music-current"><span class="tag purple">NOW PLAYING</span><h2 id="nowPlaying">NEON CHECKMATE</h2><p id="musicDescription">Original phonk-inspired arena beat · synthesized in browser</p><div class="music-controls"><button id="playMusic" class="primary">▶ PLAY</button><button id="stopMusic" class="secondary">■ STOP</button><input id="musicVolume" type="range" min="0" max="100" value="25" aria-label="Volume"></div></div></div><div id="musicList" class="music-list"></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="cutscene" class="cutscene-overlay"><div class="cutscene-lines"></div><div class="cutscene-content"><span class="eyebrow">CHECKMATE CONFIRMED</span><div class="cutscene-crown">♛</div><h1>CHECK<span>MATE.</span></h1><p id="cutsceneText">THE KING HAS FALLEN.</p><button id="closeCutscene" class="primary">RETURN TO ARENA</button></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
