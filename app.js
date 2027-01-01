@@ -1,6 +1,6 @@
 /* Replace with your deployed HTTPS Node server URL before publishing.
    Local test: http://localhost:3000 */
-const SERVER_URL = "http://localhost:3000";
+const SERVER_URL = "https://checkmate-arena-ujg9.onrender.com";
 const $ = id => document.getElementById(id);
 const lobby=$("lobby"), gamePanel=$("game"), boardEl=$("board");
 let socket=null, room="", color="w", chess=null, selected=null, legal=[], soloBlade=false;
