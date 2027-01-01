@@ -1,0 +1,2 @@
+# CHECKMATE-ARENA
+w
